@@ -1,5 +1,5 @@
 import logging
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request,HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel
 
@@ -35,10 +35,28 @@ class Student(BaseModel):
     id:int
     name:str
     grade:int
+    age:int
 
-students = [{"id":1,"name":"gad","grade":100},
-            {"id":2,"name":"yossi","grade":95},
-            {"id":3,"name":"moishi","grade":90},]
+students = [{"id":1,"name":"gad","grade":100,"age":52},
+            {"id":2,"name":"yossi","grade":95,"age":45},
+            {"id":3,"name":"moishi","grade":90,"age":32},]
+
+@app.get("/students/stats")
+def students_stats():
+    total_age = 0
+    for student in students:
+        total_age = total_age + student["age"]
+    return {"num students": len(students), "avg": round(total_age / len(students), 1)}
+
+@app.get("/students")
+def list_students(city: str = None):
+    if city is None:
+        return students
+    result = []
+    for student in students:
+        if student["city"] == city:
+            result.append(student)
+    return result
 
 @app.get("/students")
 def get_student():
@@ -54,11 +72,13 @@ def update_student(grade:int,id:int):
     for s in students:
         if s["id"] == id:
             s["grade"] = grade
-    return "update"
+            return "update"
+    raise HTTPException(status_code=404, detail="student not found")    
 
 @app.delete("/student/delete/{id}")
 def delete_student(id:int):
     for s in students:
         if s["id"] == id:
             students.remove(s)
-    return "delete"   
+            return "delete"   
+    raise HTTPException(status_code=404, detail="student not found")    
