@@ -4,10 +4,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel
 
 logging.basicConfig(
-    filename="app.log",
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
-)
+    format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
@@ -29,8 +27,6 @@ class LoggingMiddleware(BaseHTTPMiddleware):
 
 app.add_middleware(LoggingMiddleware)
 
-app = FastAPI()
-
 class Student(BaseModel):
     id:int
     name:str
@@ -42,14 +38,14 @@ students = [{"id":1,"name":"gad","grade":100,"age":52},
             {"id":3,"name":"moishi","grade":90,"age":32},]
 
 @app.get("/students/stats")
-def students_stats():
+async def students_stats():
     total_age = 0
     for student in students:
         total_age = total_age + student["age"]
     return {"num students": len(students), "avg": round(total_age / len(students), 1)}
 
 @app.get("/students")
-def list_students(city: str = None):
+async def list_students(city: str = None):
     if city is None:
         return students
     result = []
@@ -59,16 +55,16 @@ def list_students(city: str = None):
     return result
 
 @app.get("/students")
-def get_student():
+async def get_student():
     return students
 
 @app.post("/student/add")
-def add_student(student:Student):
-    students.append(student)
+async def add_student(student:Student):
+    students.append(student.__dict__)
     return "ok"
     
 @app.put("/student/update/{id}")
-def update_student(grade:int,id:int):
+async def update_student(grade:int,id:int):
     for s in students:
         if s["id"] == id:
             s["grade"] = grade
@@ -76,7 +72,7 @@ def update_student(grade:int,id:int):
     raise HTTPException(status_code=404, detail="student not found")    
 
 @app.delete("/student/delete/{id}")
-def delete_student(id:int):
+async def delete_student(id:int):
     for s in students:
         if s["id"] == id:
             students.remove(s)
