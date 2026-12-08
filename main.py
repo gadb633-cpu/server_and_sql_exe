@@ -4,8 +4,10 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from pydantic import BaseModel
 
 logging.basicConfig(
+    filename="app.log",
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s")
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
